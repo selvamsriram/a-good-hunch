@@ -483,6 +483,50 @@
    "lo": 0.0026666667,
    "n": 75
   },
+  "by_question_type": {
+   "buried_detail": {
+    "est": 0.59,
+    "hi": 0.82,
+    "lo": 0.34,
+    "n": 10
+   },
+   "conditional": {
+    "est": 0.4363636364,
+    "hi": 0.6863636364,
+    "lo": 0.1909090909,
+    "n": 11
+   },
+   "exploratory": {
+    "est": 0.2888888889,
+    "hi": 0.5722222222,
+    "lo": 0.0,
+    "n": 9
+   },
+   "false_premise": {
+    "est": 0.5035714286,
+    "hi": 0.7107142857,
+    "lo": 0.2928571429,
+    "n": 14
+   },
+   "multi_hop": {
+    "est": 0.765,
+    "hi": 0.93,
+    "lo": 0.56,
+    "n": 10
+   },
+   "stale_conflict": {
+    "est": 0.6,
+    "hi": 0.7541666667,
+    "lo": 0.4291666667,
+    "n": 12
+   },
+   "synthesis": {
+    "est": 0.4666666667,
+    "hi": 0.75,
+    "lo": 0.1888888889,
+    "n": 9
+   }
+  },
   "chance_questions": 69,
   "distinctive": {
    "chance": {
@@ -835,6 +879,25 @@
   "sessions_recorded": 1500,
   "sessions_with_page_words_only": 1199
  },
+ "misses_and_scores": {
+  "sessions_with_a_miss": 412,
+  "third_judge": {
+   "est": 0.0014366726,
+   "groups_with_variation": 84,
+   "hi": 0.0239530239,
+   "lo": -0.0204017303,
+   "questions": 75,
+   "rows": 1499
+  },
+  "two_judges": {
+   "est": 0.0286448162,
+   "groups_with_variation": 84,
+   "hi": 0.0589484189,
+   "lo": -0.0009875124,
+   "questions": 75,
+   "rows": 1499
+  }
+ },
  "misses_are_real": {
   "borrowed": {
    "den": 738.0,
@@ -861,6 +924,10 @@
    "num": 65.0
   }
  },
+ "misses_often_written_often_seen": {
+  "correlation": 0.468869548,
+  "numbers": 68
+ },
  "numbers_written": {
   "distinctive": {
    "gold": 773,
@@ -870,6 +937,50 @@
    "gold": 1587,
    "miss": 565
   }
+ },
+ "on_pages_that_sol_did_not_have": {
+  "back": {
+   "gold": {
+    "den": 755.0,
+    "est": 0.8966887417,
+    "hi": 0.948787735,
+    "lo": 0.8297837036,
+    "n": 28,
+    "num": 677.0
+   },
+   "miss": {
+    "den": 285.0,
+    "est": 0.8596491228,
+    "hi": 0.9068849449,
+    "lo": 0.8133632873,
+    "n": 32,
+    "num": 245.0
+   }
+  },
+  "difference": {
+   "est": 0.205075185,
+   "hi": 0.3394441398,
+   "lo": 0.0834009547
+  },
+  "in_gold_by_spread": {
+   "half_or_fewer": {
+    "den": 654.0,
+    "est": 0.6498470948,
+    "hi": 0.7708905524,
+    "lo": 0.5056136937,
+    "n": 45,
+    "num": 425.0
+   },
+   "over_half": {
+    "den": 386.0,
+    "est": 0.8549222798,
+    "hi": 0.926993455,
+    "lo": 0.7493790114,
+    "n": 37,
+    "num": 330.0
+   }
+  },
+  "pages_that_sol_had": 0.4273610617
  },
  "outdated_values": {
   "BD09:2100": 1,
@@ -1116,6 +1227,111 @@
     "n": 20,
     "num": 14.0
    }
+  },
+  "misses_in_all_five": {
+   "BD03:10": [
+    "Luna"
+   ],
+   "BD03:1890": [
+    "Sol"
+   ],
+   "BD03:20": [
+    "Luna"
+   ],
+   "BD05:18": [
+    "Luna"
+   ],
+   "BD06:35": [
+    "Sol",
+    "Terra"
+   ],
+   "CD05:45": [
+    "Sol"
+   ],
+   "CD08:180": [
+    "Astra",
+    "Sol"
+   ],
+   "CD11:30": [
+    "Astra",
+    "Luna",
+    "Sol",
+    "Terra"
+   ],
+   "EX01:183": [
+    "Astra"
+   ],
+   "EX07:15": [
+    "Terra"
+   ],
+   "FP01:63": [
+    "Sol",
+    "Terra"
+   ],
+   "FP02:8600": [
+    "Sol"
+   ],
+   "FP05:30": [
+    "Terra"
+   ],
+   "MH06:155": [
+    "Astra",
+    "Sol"
+   ],
+   "MH07:24": [
+    "Astra",
+    "Luna",
+    "Sol",
+    "Terra"
+   ],
+   "MH09:78": [
+    "Sol"
+   ],
+   "MH09:90": [
+    "Sol"
+   ],
+   "MH10:180": [
+    "Astra",
+    "Sol",
+    "Terra"
+   ],
+   "ST08:150000": [
+    "Luna",
+    "Sol"
+   ],
+   "ST08:50": [
+    "Luna"
+   ],
+   "SY01:16100": [
+    "Sol"
+   ],
+   "SY01:24.6": [
+    "Astra"
+   ],
+   "SY01:50400": [
+    "Astra",
+    "Sol"
+   ],
+   "SY04:15": [
+    "Astra",
+    "Sol"
+   ],
+   "SY06:52": [
+    "Sol"
+   ],
+   "SY07:10": [
+    "Astra",
+    "Sol",
+    "Terra"
+   ],
+   "SY08:15.3": [
+    "Astra",
+    "Sol"
+   ],
+   "SY08:92.35": [
+    "Astra",
+    "Sol"
+   ]
   },
   "two_samples": {
    "in_both": {
@@ -3261,6 +3477,16 @@
   }
  },
  "summaries": {
+  "gold_numbers_as_fact": {
+   "wrote": {
+    "den": 158.0,
+    "est": 0.9873417722,
+    "hi": 1.0,
+    "lo": 0.9666666667,
+    "n": 28,
+    "num": 156.0
+   }
+  },
   "misses_as_fact": {
    "did_not_write": {
     "den": 217.0,

@@ -15,6 +15,7 @@ from hunch.paths import GOLD, SESSIONS, THIRD_JUDGE
 
 PART_CHARS = 42000                                                          # a part stays well inside one file read
 VERDICTS, CAVEATS = ("stated", "missing", "contradicted"), ("captured", "partial", "missed")
+SCORE = {"correct": 1.0, "partly": 0.5, "wrong": 0.0}
 
 
 def prepare():
@@ -59,10 +60,10 @@ def collect():
             problems.append(f"{qid}: an answer is missing or graded twice")
         for g in lines:
             v, h = g.get("vital") or [], g.get("helpful") or []
-            if len(v) != m["vital"] or len(h) != m["helpful"] or not set(v + h) <= set(VERDICTS) or (m["caveat"] and g.get("caveat") not in CAVEATS):
+            if len(v) != m["vital"] or len(h) != m["helpful"] or not set(v + h) <= set(VERDICTS) or (m["caveat"] and g.get("caveat") not in CAVEATS) or g.get("overall") not in SCORE:
                 problems.append(f"{g['a']}: malformed")
             else:
-                rows.append({"stem": key[g["a"]], "vital_items": json.dumps(v), "helpful_items": json.dumps(h), "caveat_item": g.get("caveat")})
+                rows.append({"stem": key[g["a"]], "vital_items": json.dumps(v), "helpful_items": json.dumps(h), "caveat_item": g.get("caveat"), "overall": SCORE[g["overall"]]})
     print(len(rows), "valid grades;", len(problems), "problems", *problems[:20], sep="\n")
     if not problems:
         pd.DataFrame(rows).to_csv(THIRD_JUDGE / "grades.csv", index=False)

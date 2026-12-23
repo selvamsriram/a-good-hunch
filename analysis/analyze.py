@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 from analysis import summaries
+from analysis.gold_pages import gold_pages
 from analysis.sessions import (COPIED, EXCLUDED, FORMS, MODELS, MODEL_NAME, first_turn, gold_facts, gold_numbers, load_gold, load_questions, load_sessions,
                                record, searches, shown_numbers)
 from hunch.numbers_in_text import all_numbers, answer_numbers, distinctive, loose_numbers, strict_numbers, strip_cites
@@ -89,6 +90,7 @@ def first_turns(D, G, questions):
             "chance_questions": len(partner), "questions_with_a_gold_number": len(has), "if_there_is_a_gold_number": per_model(D, "strict", has),
             "share_of_gold_numbers_written": per_model(D, "recall"), "added_numbers_in_gold": ratio(D, "n_gold", "n_added"),
             "others_minus_luna": difference(D, "strict", others), "sol_minus_terra": difference(D, "strict", "Sol", "Terra"), "astra_minus_terra": difference(D, "strict", "Astra", "Terra"),
+            "by_question_type": {t: mean(np.mean([by_question(D[D.model == m], "strict", [q for q in ids if questions[q]["type"] == t]) for m in MODELS], axis=0)) for t in sorted({q["type"] for q in questions.values()})},
             "against_the_designers_note": {"questions": len(note), **per_model(D, "note", note)}}
 
 
@@ -126,6 +128,11 @@ def recurrence(D, G):
     T = pd.DataFrame([{"id": q, "k": k, "gold": float(n in G[q]["strict_any"]), "one": 1.0}
                       for m, q, runs in cells for pair in itertools.combinations(runs, 2) for n, k in collections.Counter(itertools.chain(*pair)).items()])
     out["two_samples"] = {"in_both": ratio(T[T.k == 2], "gold"), "in_one": ratio(T[T.k == 1], "gold")}
+    firm = collections.defaultdict(list)                                           # misses that a model writes in all five re-runs
+    for m, q, runs in cells:
+        for n in set.intersection(*map(set, runs)) - G[q]["strict_any"]:
+            firm[f"{q}:{n}"].append(m)
+    out["misses_in_all_five"] = {k: sorted(v) for k, v in firm.items()}
     return out
 
 
@@ -212,6 +219,27 @@ def spread(S):
     return out
 
 
+def on_other_pages(sessions, F, gold, questions):
+    """The gold answers were written from pages of the same search service. Return and spread again, on the pages that Sol did not have."""
+    pool, by, rows = gold_pages(questions, gold), {s["stem"]: s for s in sessions}, []
+    shown = [u in pool[s["id"]] for s in sessions for u in {i["url"] for q in searches(s, 1) for i in q["shown"]}]
+    for r in F[F.distinctive].itertuples():
+        pages = {i["url"]: i["numbers"] for q in searches(by[r.stem], 1) for i in q["shown"] if not i["repeat"] and i["url"] not in pool[r.id]}
+        if pages:
+            carry = sum(r.number in numbers for numbers in pages.values())
+            rows.append({"id": r.id, "gold": r.gold, "spread": carry / len(pages), "back": float(carry > 0), "one": 1.0})
+    T = pd.DataFrame(rows)
+    wide, rest = T[T.spread > 0.5], T[T.spread <= 0.5]
+    return {"pages_that_sol_had": float(np.mean(shown)), "back": {grp: ratio(T[T.gold == v], "back") for grp, v in GROUPS},
+            "in_gold_by_spread": {"over_half": ratio(wide, "gold"), "half_or_fewer": ratio(rest, "gold")}, "difference": ratio_difference(wide, rest, "gold")}
+
+
+def often_written_often_seen(H):
+    """Over the misses: the correlation between the share of sessions that write a number and the share that see it."""
+    m = H[H.gold == 0].groupby("id_number")[["wrote", "back"]].mean()
+    return {"numbers": len(m), "correlation": float(m.wrote.corr(m.back))}
+
+
 def same_page(sessions, F):
     """One page that the service returned to queries with a number and to queries without it: do the copied passages contain the number?"""
     written_for, seen, parsed, rows = collections.defaultdict(set), set(), {}, []
@@ -246,6 +274,14 @@ def reaches_answer(F, A):
     out = {name: {grp: ratio(d[d.gold == v], "in_answer") for grp, v in GROUPS} for name, forms in FORMS_AND_ALL.items() for d in [F[F.arm.isin(forms)]]}
     out["gold_numbers_in_answers"] = {"already_in_first_queries": {m: ratio(A[A.model == m], "brought") for m in MODELS}, "brought_and_shown": ratio(A[A.brought == 1], "shown")}
     return out
+
+
+def misses_and_scores(D):
+    """Re-runs of one model on one question: does an answer score lower (0, 0.5 or 1) when the first turn had a miss?"""
+    third = pd.read_csv(THIRD_JUDGE / "grades.csv").set_index("stem").overall
+    T = D[["id", "stem", "model", "arm", "cell"]].assign(miss=(D.n_added > D.n_gold).astype(float), third_judge=D.stem.map(third).astype(float),
+                                                         two_judges=[np.mean([json.loads((f / f"{s}.json").read_text())["overall"] for f in GRADES.values()]) for s in D.stem])
+    return {"sessions_with_a_miss": int(T.miss.sum()), **{who: within(T, who, "miss", "cell", ["model", "arm"])["miss"] for who in ("two_judges", "third_judge")}}
 
 
 def verdict(grade, kind, i):
@@ -340,9 +376,10 @@ def main():
          "setup": setup(questions, gold),
          "first_turns": first_turns(D, G, questions), "misses_are_real": misses_are_real(sessions, G, questions), "recurrence": recurrence(D, G), "examples": examples(sessions, G),
          "numbers_written": {"distinctive": {grp: int((S.gold == v).sum()) for grp, v in GROUPS}, "strict": {grp: int((F.gold == v).sum()) for grp, v in GROUPS}},
-         "comes_back": handed_back(F, H), "same_page": same_page(sessions, F), "spread": spread(S), "four_misses": four_misses(S),
+         "comes_back": handed_back(F, H), "same_page": same_page(sessions, F), "spread": spread(S), "on_pages_that_sol_did_not_have": on_other_pages(sessions, F, gold, questions),
+         "misses_often_written_often_seen": often_written_often_seen(H), "misses_and_scores": misses_and_scores(D), "four_misses": four_misses(S),
          "reaches_answer": reaches_answer(F, A), "facts_in_answers": facts_in_answers(sessions, D, G, gold), "outdated_values": outdated_values(sessions),
-         "summaries": {"misses_as_fact": summaries.misses_as_fact(sessions, H), "sentences_copied_from_the_page": summaries.copied_sentences(sessions)}, "side_experiment": side_experiment()}
+         "summaries": {**summaries.stated_as_fact(sessions, H), "sentences_copied_from_the_page": summaries.copied_sentences(sessions)}, "side_experiment": side_experiment()}
     NUMBERS.write_text(json.dumps(rounded(N), indent=1, sort_keys=True) + "\n")
     print("wrote", NUMBERS)
 

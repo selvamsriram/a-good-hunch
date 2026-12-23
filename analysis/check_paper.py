@@ -45,9 +45,10 @@ ST, FT, MR, RC, CB, SP, SA, RA, FA = (N[k] for k in ("setup", "first_turns", "mi
 STRICT, LOOSE, DIST, NOTE = FT["strict"], FT["loose"], FT["distinctive"], FT["against_the_designers_note"]
 back, already, wide = CB["all"], RA["gold_numbers_in_answers"]["already_in_first_queries"], SA["all"]["in_gold_by_spread"]
 sites, shown = SA["all"]["miss_in_answer_by_sites"], RA["gold_numbers_in_answers"]["brought_and_shown"]
-SIDE, MF = N["side_experiment"], N["summaries"]["misses_as_fact"]
+SIDE, MF, GF = N["side_experiment"], N["summaries"]["misses_as_fact"], N["summaries"]["gold_numbers_as_fact"]
+OP, MS, TYPE = N["on_pages_that_sol_did_not_have"], N["misses_and_scores"], FT["by_question_type"]
 CT = {(r["kind"], r["version"]): r for r in SIDE["paired"]["counts"]}
-SC, SW, NC, NN, OT = CT["S", "correct"], CT["S", "wrong"], CT["N", "correct"], CT["N", "neutral"], CT["S", "competing"]
+SC, SW, NC, NW, NN, OT = CT["S", "correct"], CT["S", "wrong"], CT["N", "correct"], CT["N", "wrong"], CT["N", "neutral"], CT["S", "competing"]
 nw, read, others = SIDE["paired"]["neutral_to_wrong.A"], SIDE["another_number_stated_as_fact"], ("Terra", "Sol", "Astra")
 most = lambda d, k="first_turn": low_high(d[k].values())
 three = lambda d: low_high(d[m] for m in others)
@@ -83,11 +84,13 @@ CLAIMS = [
     r"that query alone has one in %s\%% of Luna's sessions and in %d\%% to %d\%% of the others'" % (P(STRICT["first_query"]["Luna"]), *three(STRICT["first_query"])),
     r"On the other %d, the first-turn rates are %s\%% for Luna and %d\%% to %d\%% for the others" % (FT["questions_with_a_gold_number"], P(FT["if_there_is_a_gold_number"]["Luna"]), *three(FT["if_there_is_a_gold_number"])),
     r"the first turn already contains %s\%% of all the gold numbers for Luna and %d\%% to %d\%% for the others" % (P(FT["share_of_gold_numbers_written"]["Luna"]), *three(FT["share_of_gold_numbers_written"])),
+    r"averaged over the models, it is highest where facts have to be combined, %s\%%, and lowest where a plan has to be worked out, %s\%%" % (P(TYPE["multi_hop"]), P(TYPE["exploratory"])),
     r"With the loose one, the rates are %d\%% to %d\%% and chance is %d\%% to %d\%%" % (*most(LOOSE), *most(LOOSE, "chance")),
     r"With the distinctive one, they are %d\%% to %d\%% and chance is about 1\%% or less" % most(DIST),
     r"Together they exceed Luna by %s" % points(FT["others_minus_luna"]) + I(FT["others_minus_luna"]),
     r"Sol and Astra are level, %s to %s points above Terra" % (P(FT["astra_minus_terra"]), P(FT["sol_minus_terra"])),
     r"On the %d questions whose note has a number, the rates are %s\%% for Luna and at least %d\%% for the others" % (NOTE["questions"], P(NOTE["Luna"]), three(NOTE)[0]),
+    r"the designer's notes of %d of them contain a number" % NOTE["questions"],
     r"Of the numbers that first turns add, %s are in the gold answer" % PI(FT["added_numbers_in_gold"]),
     r"We searched for the %d distinctive ones on pages that came back for queries that did not contain them, and found %d" % (MR["miss"]["den"], MR["miss"]["num"]),
     r"turn up only %s\%% of the time" % P(MR["borrowed"]),
@@ -95,6 +98,13 @@ CLAIMS = [
     r"a number in both of two re-runs matches %s\%% of the time, and a number in only one of them %s\%%" % (P(RC["two_samples"]["in_both"]), P(RC["two_samples"]["in_one"])),
     r"%s\%% against %s\%%, a difference of %s" % (P(RC["luna"]["five"]), P(RC["luna"]["one"]), points(RC["luna"]["difference"])) + I(RC["luna"]["difference"]),
     # Section 4
+    r"The first queries searched for %d gold numbers and %d misses, counted once per session" % (N["numbers_written"]["distinctive"]["gold"], N["numbers_written"]["distinctive"]["miss"]),
+    r"Counting only summaries that state the number as fact, the rates are %s\%% and %s\%%" % (P(GF["wrote"]), P(MF["wrote"])),
+    r"%s\%% of the pages that first turns show were among those that Sol read" % P(OP["pages_that_sol_had"]),
+    r"Of the numbers on over half of these pages, %s are in the gold answer, against %s of the rest" % (PI(OP["in_gold_by_spread"]["over_half"]), PI(OP["in_gold_by_spread"]["half_or_fewer"])),
+    r"the difference is %s" % points(OP["difference"]) + I(OP["difference"]),
+    r"%s\%% of the gold numbers and %s\%% of the misses come back" % (P(OP["back"]["gold"]), P(OP["back"]["miss"])),
+    r"over the pages shown (%d, %d and %d numbers)" % tuple(wide[k]["den"] for k in ("quarter_or_fewer", "up_to_half", "over_half")),
     r"Of the gold numbers that agents bring, %s appear in the first results" % PI(back["gold"]["wrote"]),
     r"Of the misses, %s do" % PI(back["miss"]["wrote"]),
     r"When the agent sees only the pages' own words, the rates are %s\%% and %s\%% as well" % (P(CB["copied"]["gold"]["wrote"]), P(CB["copied"]["miss"]["wrote"])),
@@ -119,11 +129,16 @@ CLAIMS = [
     r"In %d sessions on three questions, a first query had an outdated or mistaken value, in %d of them the same old wage threshold" % (N["outdated_values"]["sessions"], N["outdated_values"]["ST08:150000"]),
     r"All %d answers give the current value" % N["outdated_values"]["answer_gives_current_value"],
     r"A miss seen on at most one site reaches the answer %s\%% of the time, and a miss seen on five or more sites %s\%%, a difference of %s" % (P(sites["0-1"]), P(sites["5+"]), points(SA["all"]["miss_in_answer_most_minus_fewest_sites"])) + I(SA["all"]["miss_in_answer_most_minus_fewest_sites"]),
+    r"Re-runs that brought a miss score %s higher than re-runs that did not" % (points(MS["two_judges"]) + I(MS["two_judges"])),
+    r"A judge from another vendor finds no difference: %s" % points(MS["third_judge"]) + I(MS["third_judge"]),
+    r"first turns add (%s gold and %d misses)" % (f"{int(RA['all']['gold']['den']):,}", RA["all"]["miss"]["den"]),
+    r"that carry them (%d, %d and %d misses)" % tuple(sites[k]["den"] for k in ("0-1", "2-4", "5+")),
     # Section 6
+    r"%d of %d with a true number and %d of %d with an invented one" % (NC["fact"], NC["responses"], NW["fact"], NW["responses"]),
     r"We took %d gold numbers from %d questions" % (SIDE["design"]["numbers"], SIDE["design"]["questions"]),
     r"so there are %d and %d distinct summaries for the true number" % (SC["responses"], NC["responses"]),
     r"which leaves %d pairs" % OT["responses"],
-    r"They agree on %d of %d labels" % (SIDE["results"]["labels"]["rows_agree"], SIDE["results"]["labels"]["rows"]),
+    r"The two sessions agree on %d of %d labels" % (SIDE["results"]["labels"]["rows_agree"], SIDE["results"]["labels"]["rows"]),
     r"%s\%% of summaries mention it if the query does not, and %s\%% if the query does" % (P(NN["mentions"] / NN["responses"]), P(NC["mentions"] / NC["responses"])),
     r"%d of %d summaries still state the true one as fact, as many as with no number in the query" % (nw["both"] + nw["gained"], nw["pairs"]),
     r"Summaries state %s\%% of true numbers as fact and none of %d invented ones" % (P(SC["fact"] / SC["responses"]), SW["responses"]),
@@ -139,6 +154,9 @@ assert all(v["in_gold_by_spread"]["quarter_or_fewer"]["est"] < v["in_gold_by_spr
 assert all(0.88 <= v["est"] < 0.95 for v in SA["all"]["gold_in_answer_by_sites"].values())                 # "about nine in ten at every level"
 assert max(v["est"] for v in DIST["chance"].values()) < 0.015                                              # "about 1% or less"
 assert all(v["back"] == v["written"] for v in N["four_misses"].values()) and N["four_misses"]["FP02:8600"]["in_answer"] == 1 and N["four_misses"]["EX01:183"]["in_answer"] == N["four_misses"]["EX01:183"]["written"]
+assert TYPE["multi_hop"]["est"] == max(v["est"] for v in TYPE.values()) and TYPE["exploratory"]["est"] == min(v["est"] for v in TYPE.values())
+assert set(N["four_misses"]) <= set(N["recurrence"]["misses_in_all_five"])                                    # "each of the four ... by some model in all five of its re-runs"
+assert N["misses_often_written_often_seen"]["correlation"] > 0.4                                          # "the misses that many sessions write are also the ones that are easy to find"
 assert N["meta"]["searches_that_do_not_rebuild"] == 0
 
 

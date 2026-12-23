@@ -46,7 +46,7 @@ The scripts write to `data/collected/`, which git ignores. Set `HUNCH_DATA` to u
 | `sessions/<question>__<model>__<arm>.json` | `collect.run_sessions` |
 | `grades_sol/`, `grades_astra/` | `collect.judge` |
 | `third_judge/grades.csv` | `collect.third_judge collect` |
-| `labels/summary_mentions.csv` | You: one label per summary sentence with a miss. `analysis.analyze` writes the sentences to `to_label.csv` |
+| `labels/summary_mentions.csv` | You: one label per summary sentence with a miss, or with a gold number that the session wrote. `analysis.analyze` writes the sentences to `to_label.csv` |
 | `labels/experiment_reading.csv` | You: for each summary that states another number as fact, columns `version` (`competing`) and `page_meaning` (`yes` if the page gives the number that meaning) |
 | `side_experiment/` | [`side_experiment/`](../side_experiment/README.md) |
 | `quotations.json` | You, only for Figure 1 and Table 2: the passages to quote. The fields are those read in `figures/fig_teaser.py` and `analysis/make_tables.py` |

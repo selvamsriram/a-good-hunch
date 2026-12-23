@@ -1,6 +1,6 @@
-"""What the summaries of the recorded sessions do with the misses (Section 6, last paragraph of the results).
+"""What the summaries of the recorded sessions do with the agents' numbers (Section 4.1 and the end of Section 6).
 
-A language model read every summary sentence that contains such a number and gave it one label: `confirm` (states it as fact), `correct` (gives
+A language model read every summary sentence that contains a miss, or a gold number that the session wrote, and gave it one label: `confirm` (states it as fact), `correct` (gives
 another value), `disclaim` (says that the page does not state it), `premise` (treats it as the reader's own) or `other`. If sentences have
 no label yet, this module writes them to labels/to_label.csv and stops."""
 import re
@@ -24,12 +24,13 @@ def sentences(text):
     return [x.replace("\u2024", ".").strip() for x in parts if x and x.strip()]
 
 
-def misses_as_fact(sessions, H):
-    """Misses in sessions with summaries: does some summary of the first turn state the number as fact? By whether the session wrote it."""
+def stated_as_fact(sessions, H):
+    """In sessions with summaries: does some summary of the first turn state the number as fact? For gold numbers and misses that the session
+    wrote, and for misses that it did not write."""
     path = LABELS / "summary_mentions.csv"
     label = {(r.cache_file, r.url, r.figure, r.sentence): r.label for r in pd.read_csv(path, dtype=str, keep_default_na=False).itertuples()} if path.exists() else {}
     by, rows, missing = {s["stem"]: s for s in sessions}, [], []
-    for r in H[(H.arm == "summary") & (H.gold == 0)].itertuples():
+    for r in H[(H.arm == "summary") & ((H.gold == 0) | (H.wrote == 1))].itertuples():
         said = set()
         for q in searches(by[r.stem], 1):
             results = {x["url"]: x for x in record(q["record"])["results"][:5]}
@@ -38,13 +39,14 @@ def misses_as_fact(sessions, H):
                     key = (q["record"], url, r.number, sentence)
                     said.add(label.get(key))
                     missing += [] if key in label else [key]
-        rows.append({"id": r.id, "wrote": r.wrote, "fact": float("confirm" in said), "one": 1.0})
+        rows.append({"id": r.id, "gold": r.gold, "wrote": r.wrote, "fact": float("confirm" in said), "one": 1.0})
     if missing:
         LABELS.mkdir(parents=True, exist_ok=True)
         pd.DataFrame(sorted(set(missing)), columns=["cache_file", "url", "figure", "sentence"]).assign(label="").to_csv(LABELS / "to_label.csv", index=False)
         raise SystemExit(f"{len(set(missing))} sentences have no label. They are in {LABELS / 'to_label.csv'}; add them, labeled, to summary_mentions.csv.")
     T = pd.DataFrame(rows)
-    return {"wrote": ratio(T[T.wrote == 1], "fact"), "did_not_write": ratio(T[T.wrote == 0], "fact")}
+    M = T[T.gold == 0]
+    return {"misses_as_fact": {"wrote": ratio(M[M.wrote == 1], "fact"), "did_not_write": ratio(M[M.wrote == 0], "fact")}, "gold_numbers_as_fact": {"wrote": ratio(T[T.gold == 1], "fact")}}
 
 
 def copied_sentences(sessions):
