@@ -1,0 +1,11 @@
+# Everything that came back from the search service, and everything written from it. See data/README.md.
+data/collected/
+results/figures/fig_teaser.pdf
+
+# Keys
+.env
+
+__pycache__/
+*.pyc
+.venv/
+.DS_Store

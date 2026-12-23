@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: If you use this code or the questions, please cite the paper.
+title: "A Good Hunch: Search Agents Write Part of the Answer Before They See a Result"
+type: software
+authors:
+  - given-names: Sriram
+    family-names: Selvam
+  - given-names: Anneswa
+    family-names: Ghosh
+repository-code: https://github.com/selvamsriram/a-good-hunch
+license: MIT
